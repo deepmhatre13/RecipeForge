@@ -142,6 +142,7 @@ class GRUSeq2Seq(nn.Module):
         for _ in range(1, max_len):
             logits, hidden = self.decoder(dec_input, hidden)
             next_tok = logits.argmax(dim=-1)
+            next_tok = torch.where(finished, self.pad_id, next_tok)
             generated.append(next_tok.unsqueeze(1))
             finished = finished | (next_tok == self.eos_id)
             if finished.all():

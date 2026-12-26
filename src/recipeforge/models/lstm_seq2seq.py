@@ -146,6 +146,7 @@ class LSTMSeq2Seq(nn.Module):
         for _ in range(1, max_len):
             logits, hidden, cell = self.decoder(dec_input, hidden, cell)
             next_tok = logits.argmax(dim=-1)
+            next_tok = torch.where(finished, self.pad_id, next_tok)
             generated.append(next_tok.unsqueeze(1))
             finished = finished | (next_tok == self.eos_id)
             if finished.all():

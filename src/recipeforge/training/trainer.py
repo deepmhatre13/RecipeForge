@@ -1,20 +1,34 @@
 """Reusable training and evaluation loop utilities for Seq2Seq models."""
 
 import math
-from typing import Dict
+import random
+from typing import Dict, Optional
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
 
-def _grad_norm(parameters) -> float:
-    total_sq = 0.0
-    for p in parameters:
-        if p.grad is not None:
-            param_norm = p.grad.data.norm(2).item()
-            total_sq += param_norm * param_norm
-    return math.sqrt(total_sq)
+def seed_everything(seed: int = 42) -> None:
+    """Set Python, NumPy, and PyTorch/CUDA seeds for reproducibility."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def _total_grad_norm(parameters) -> torch.Tensor:
+    """Compute global L2 gradient norm without per-parameter .item() synchronization."""
+    norms = [
+        torch.linalg.vector_norm(p.grad.detach(), 2)
+        for p in parameters
+        if p.grad is not None
+    ]
+    if not norms:
+        return torch.tensor(0.0)
+    return torch.linalg.vector_norm(torch.stack(norms), 2)
 
 
 def train_epoch(
@@ -26,44 +40,85 @@ def train_epoch(
     teacher_forcing_ratio: float = 0.5,
     clip_grad: float = 1.0,
     pad_id: int = 0,
+    amp_enabled: bool = False,
+    scaler: Optional[torch.amp.GradScaler] = None,
+    max_invalid_batches: int = 10,
 ) -> Dict[str, float]:
-    """Run one training epoch with token-normalized loss and gradient diagnostics."""
+    """Run one training epoch with FP32 loss, finite-gradient safety, and optional FP16 AMP."""
     model.train()
+    use_amp = bool(amp_enabled and device.type == "cuda")
     total_loss_sum = 0.0
     total_non_pad_tokens = 0
     total_correct_tokens = 0
     grad_norms_before = []
     grad_norms_after = []
-    non_finite_batches = 0
+    invalid_batches = 0
+    skipped_steps = 0
     total_batches = 0
 
     for batch in loader:
-        src_ids = batch["input_ids"].to(device)
-        src_lens = batch["input_lengths"].to(device)
+        src_ids = batch["input_ids"].to(device, non_blocking=True)
+        src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
-        tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device)
+        tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device, non_blocking=True)
 
-        optimizer.zero_grad()
-        logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=teacher_forcing_ratio)
+        optimizer.zero_grad(set_to_none=True)
 
-        # Shift by 1: decoder at step t predicts tgt_ids[:, t]
-        pred_logits = logits[:, 1:, :].reshape(-1, logits.size(-1))
+        with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.float16):
+            logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=teacher_forcing_ratio)
+
+        # Always compute cross-entropy in FP32 for numerical stability
+        pred_logits = logits[:, 1:, :].reshape(-1, logits.size(-1)).float()
         gold_tokens = tgt_ids[:, 1:].reshape(-1)
         non_pad_mask = gold_tokens != pad_id
         n_tokens = int(non_pad_mask.sum().item())
-
         loss_sum = criterion(pred_logits, gold_tokens)
         loss = loss_sum / max(1, n_tokens)
-        loss.backward()
 
-        norm_before = _grad_norm(model.parameters())
-        if not math.isfinite(norm_before):
-            non_finite_batches += 1
-        grad_norms_before.append(norm_before)
+        if not torch.isfinite(loss):
+            invalid_batches += 1
+            skipped_steps += 1
+            total_batches += 1
+            if invalid_batches > max_invalid_batches:
+                raise RuntimeError(f"Exceeded max_invalid_batches ({max_invalid_batches}) due to non-finite loss.")
+            continue
 
-        torch.nn.utils.clip_grad_norm_(model.parameters(), clip_grad)
-        grad_norms_after.append(_grad_norm(model.parameters()))
-        optimizer.step()
+        if use_amp and scaler is not None:
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            norm_before = _total_grad_norm(model.parameters())
+            if not torch.isfinite(norm_before):
+                invalid_batches += 1
+                skipped_steps += 1
+                scaler.update()
+                optimizer.zero_grad(set_to_none=True)
+                total_batches += 1
+                if invalid_batches > max_invalid_batches:
+                    raise RuntimeError(f"Exceeded max_invalid_batches ({max_invalid_batches}) due to non-finite AMP grads.")
+                continue
+            torch.nn.utils.clip_grad_norm_(model.parameters(), clip_grad)
+            grad_norms_before.append(float(norm_before.item()))
+            grad_norms_after.append(float(_total_grad_norm(model.parameters()).item()))
+            prev_scale = scaler.get_scale()
+            scaler.step(optimizer)
+            scaler.update()
+            if scaler.get_scale() < prev_scale:
+                skipped_steps += 1
+        else:
+            loss.backward()
+            norm_before = _total_grad_norm(model.parameters())
+            if not torch.isfinite(norm_before):
+                invalid_batches += 1
+                skipped_steps += 1
+                optimizer.zero_grad(set_to_none=True)
+                total_batches += 1
+                if invalid_batches > max_invalid_batches:
+                    raise RuntimeError(f"Exceeded max_invalid_batches ({max_invalid_batches}) due to non-finite FP32 grads.")
+                continue
+            torch.nn.utils.clip_grad_norm_(model.parameters(), clip_grad)
+            grad_norms_before.append(float(norm_before.item()))
+            grad_norms_after.append(float(_total_grad_norm(model.parameters()).item()))
+            optimizer.step()
 
         with torch.no_grad():
             preds = pred_logits.argmax(dim=-1)
@@ -82,7 +137,9 @@ def train_epoch(
         "token_acc": token_acc,
         "grad_norm_before": sum(grad_norms_before) / max(1, len(grad_norms_before)),
         "grad_norm_after": sum(grad_norms_after) / max(1, len(grad_norms_after)),
-        "non_finite_pct": (non_finite_batches / max(1, total_batches)) * 100.0,
+        "invalid_batches": float(invalid_batches),
+        "skipped_steps": float(skipped_steps),
+        "non_finite_pct": (invalid_batches / max(1, total_batches)) * 100.0,
     }
 
 
@@ -93,25 +150,29 @@ def evaluate_epoch(
     criterion: nn.Module,
     device: torch.device,
     pad_id: int = 0,
+    amp_enabled: bool = False,
 ) -> Dict[str, float]:
     """Evaluate model on validation/test loader with teacher_forcing_ratio=0.0."""
     model.eval()
+    use_amp = bool(amp_enabled and device.type == "cuda")
     total_loss_sum = 0.0
     total_non_pad_tokens = 0
     total_correct_tokens = 0
 
     for batch in loader:
-        src_ids = batch["input_ids"].to(device)
-        src_lens = batch["input_lengths"].to(device)
+        src_ids = batch["input_ids"].to(device, non_blocking=True)
+        src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
-        tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device)
+        tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device, non_blocking=True)
 
-        logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=0.0)
-        pred_logits = logits[:, 1:, :].reshape(-1, logits.size(-1))
+        with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.float16):
+            logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=0.0)
+
+        pred_logits = logits[:, 1:, :].reshape(-1, logits.size(-1)).float()
         gold_tokens = tgt_ids[:, 1:].reshape(-1)
         non_pad_mask = gold_tokens != pad_id
-
         loss_sum = criterion(pred_logits, gold_tokens)
+
         preds = pred_logits.argmax(dim=-1)
         correct = int(((preds == gold_tokens) & non_pad_mask).sum().item())
 

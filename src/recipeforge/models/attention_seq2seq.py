@@ -156,6 +156,7 @@ class BiLSTMAttentionSeq2Seq(nn.Module):
         for _ in range(1, max_len):
             logits, hidden, attn_w = self.decoder(dec_input, hidden, encoder_outputs, src_mask)
             next_tok = logits.argmax(dim=-1)
+            next_tok = torch.where(finished, self.pad_id, next_tok)
             generated.append(next_tok.unsqueeze(1))
             attentions.append(attn_w.unsqueeze(1))
             finished = finished | (next_tok == self.eos_id)

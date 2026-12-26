@@ -38,13 +38,16 @@ class BahdanauAttention(nn.Module):
         energy = torch.tanh(
             self.W_decoder(decoder_hidden).unsqueeze(1) + self.W_encoder(encoder_outputs)
         )
-        scores = self.v(energy).squeeze(-1)  # [B, S]
+        scores = self.v(energy).squeeze(-1).float()  # [B, S] in FP32 for safe masking & softmax
 
         if src_mask is not None:
-            scores = scores.masked_fill(~src_mask.bool(), -1e9)
+            scores = scores.masked_fill(~src_mask.bool(), torch.finfo(torch.float32).min)
 
-        attn_weights = F.softmax(scores, dim=-1)  # [B, S]
-        context = torch.bmm(attn_weights.unsqueeze(1), encoder_outputs).squeeze(1)  # [B, enc_dim]
+        attn_weights = F.softmax(scores, dim=-1)  # [B, S] in FP32
+        context = torch.bmm(
+            attn_weights.to(encoder_outputs.dtype).unsqueeze(1),
+            encoder_outputs,
+        ).squeeze(1)  # [B, enc_dim]
         return context, attn_weights
 
 

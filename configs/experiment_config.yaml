@@ -1,0 +1,41 @@
+project:
+  name: RecipeForge
+  seed: 42
+paths:
+  raw_data: data/raw/RAW_recipes.csv
+  interim_dir: data/interim
+  processed_dir: data/processed
+  splits_dir: data/splits
+  figures_dir: reports/figures
+  evaluation_dir: reports/evaluation
+  artifacts_dir: artifacts
+data:
+  expected_columns:
+  - name
+  - id
+  - minutes
+  - contributor_id
+  - submitted
+  - tags
+  - nutrition
+  - n_steps
+  - steps
+  - description
+  - ingredients
+  - n_ingredients
+  list_columns:
+  - tags
+  - nutrition
+  - steps
+  - ingredients
+  split_ratios:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+preprocessing:
+  ingr_min_freq: 2
+  instr_min_freq: 3
+  max_input_len: 58
+  max_target_len: 348
+  ingr_vocab_size: 3559
+  instr_vocab_size: 17871

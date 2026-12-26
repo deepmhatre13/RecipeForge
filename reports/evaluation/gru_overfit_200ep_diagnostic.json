@@ -1,0 +1,92 @@
+{
+  "n_samples": 32,
+  "epochs_run": 156,
+  "initial_loss": 9.773,
+  "final_loss": 0.4325,
+  "final_ppl": 1.5411,
+  "final_token_acc": 0.981,
+  "exact_match_rate": 0.34375,
+  "eos_termination_rate": 0.84375,
+  "examples_first_10": [
+    {
+      "idx": 0,
+      "ingredients": "prepared pizza crust , sausage patty , eggs , milk , salt and pepper , cheese",
+      "target": "preheat oven to 425 degrees f press dough into the bottom and sides of a 12 inch pizza pan bake for 5 minutes until set but not browned cut sausage into small pieces whisk eggs and",
+      "generated": "preheat oven to 425 degrees f press dough into the bottom and sides of a 12 inch pizza pan bake for 5 minutes until set but not browned cut sausage into small pieces whisk eggs and",
+      "exact_match": true,
+      "eos_terminated": true
+    },
+    {
+      "idx": 1,
+      "ingredients": "ground beef , yellow onions , diced tomatoes , tomato paste , tomato soup , rotel tomatoes , kidney beans , water , chili powder , ground cumin , salt , lettuce , cheddar cheese",
+      "target": "brown ground beef in large pot add chopped onions to ground beef when almost brown and sautee until wilted add all other ingredients add kidney beans if you like beans in your chil",
+      "generated": "brown ground beef in large pot add chopped onions to ground beef when almost brown and sautee until wilted add all other ingredients add kidney beans if you like beans in your chil",
+      "exact_match": true,
+      "eos_terminated": true
+    },
+    {
+      "idx": 2,
+      "ingredients": "spreadable cheese with garlic and herbs , new potatoes , shallots , parsley , tarragon , olive oil , red wine vinegar , salt , pepper , red bell pepper , yellow bell pepper",
+      "target": "place potatoes in a large pot of lightly salted water and bring to a gentle boil cook until potatoes are just tender drain place potatoes in a large bowl and add all ingredients ex",
+      "generated": "place potatoes in a large pot of lightly salted water and bring to a gentle boil cook until the potatoes are just tender drain place potatoes in a large bowl and set aside while pr",
+      "exact_match": false,
+      "eos_terminated": true
+    },
+    {
+      "idx": 3,
+      "ingredients": "milk , vanilla ice cream , frozen apple juice concentrate , apple",
+      "target": "combine ingredients in blender cover and blend until smooth sprinkle with ground cinnamon makes about 2 cups",
+      "generated": "combine ingredients in blender cover and blend until smooth sprinkle with ground cinnamon makes about 2 cups",
+      "exact_match": true,
+      "eos_terminated": true
+    },
+    {
+      "idx": 4,
+      "ingredients": "fennel seeds , green olives , ripe olives , garlic , peppercorn , orange rind , orange juice , red chile , extra virgin olive oil",
+      "target": "toast the fennel seeds and lightly crush them place all the ingredients in a bowl , stir well cover and leave to marinate keep refrigerated and use within 1 to 2 days",
+      "generated": "toast the fennel seeds and lightly crush them place all the ingredients in a bowl , stir well cover and leave to marinate keep refrigerated and use within 1 to 2 days",
+      "exact_match": true,
+      "eos_terminated": true
+    },
+    {
+      "idx": 5,
+      "ingredients": "pork spareribs , soy sauce , fresh garlic , fresh ginger , chili powder , fresh coarse ground black pepper , salt , fresh cilantro leaves , tomato sauce , brown sugar , yellow onion , white vinegar , honey , a . 1 . original sauce , liquid smoke , cracked black pepper , cumin",
+      "target": "in a medium saucepan combine all the ingredients for sauce 1 , bring to a full rolling boil , reduce heat to medium low and simmer for 1 hour , stirring often rub the ribs with soy",
+      "generated": "in a large pot add the beans and bouillon cubes in 3 inches of water bring to a boil , reduce heat and simmer until the desired consistency reheat slowly and season with salt and p",
+      "exact_match": false,
+      "eos_terminated": true
+    },
+    {
+      "idx": 6,
+      "ingredients": "chocolate sandwich style cookies , chocolate syrup , vanilla ice cream , bananas , strawberry ice cream , whipped cream",
+      "target": "crumble cookies into a 9-inch pie plate , or cake pan pat down to form an even layer drizzle 1 cup of chocolate topping evenly over the cookies with a small spoon scoop the vanilla",
+      "generated": "crumble cookies into a 9-inch pie plate , or cake pan pat down to form an even layer drizzle 1 cup of chocolate topping evenly over the cookies with a small spoon scoop the vanilla",
+      "exact_match": false,
+      "eos_terminated": true
+    },
+    {
+      "idx": 7,
+      "ingredients": "sugar , unsalted butter , bananas , eggs , fresh lemon juice , orange rind , cake flour , baking soda , salt",
+      "target": "preheat oven to 350 degrees butter two 9x5 loaf pans cream the sugar and the butter until light and whipped add the bananas , eggs , lemon juice , orange rind beat until blended un",
+      "generated": "preheat oven to 350 degrees butter two 9x5 loaf pans cream the potatoes and add the rest over the ingredients , stir until well blended drain the raisins and add the rest over the ",
+      "exact_match": false,
+      "eos_terminated": false
+    },
+    {
+      "idx": 8,
+      "ingredients": "whole berry cranberry sauce , sour cream , prepared horseradish",
+      "target": "in medium size bowl , coarsely mash cranberry sauce stir in sour cream and horseradish until well blended",
+      "generated": "in medium size bowl , coarsely mash cranberry sauce stir in sour cream and horseradish until well blended",
+      "exact_match": true,
+      "eos_terminated": true
+    },
+    {
+      "idx": 9,
+      "ingredients": "vanilla wafers , butter , powdered sugar , eggs , whipping cream , strawberry , walnuts",
+      "target": "crush vanilla wafers into fine crumbs and line a square 8 x8 pan mix butter or margarine and sugar add beaten eggs spread the mixture over the wafer crumbs crush strawberries and s",
+      "generated": "crush vanilla wafers into fine crumbs and line a square 8 x8 pan mix butter or margarine and sugar add beaten eggs spread the mixture over the wafer crumbs crush strawberries and s",
+      "exact_match": false,
+      "eos_terminated": true
+    }
+  ]
+}

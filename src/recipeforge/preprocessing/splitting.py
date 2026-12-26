@@ -1,0 +1,112 @@
+"""Leakage-aware duplicate grouping and deterministic dataset splitting."""
+
+import hashlib
+from typing import Any, Dict, Tuple
+
+import numpy as np
+import pandas as pd
+
+
+def _hash_key(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+def assign_leakage_free_groups(
+    df: pd.DataFrame,
+    ingr_col: str = "norm_ingredients_text",
+    steps_col: str = "norm_instructions_text",
+    name_col: str = "norm_name",
+) -> Tuple[pd.Series, Dict[str, int]]:
+    """
+    Assign group IDs to prevent exact and conservative near-duplicate leakage across splits.
+
+    Strategy:
+    1. Exact normalized (ingredients, instructions) pairs share a group.
+    2. Conservative near-duplicate grouping: recipes with identical normalized name AND
+       identical sorted normalized ingredient list also share a group (catches minor
+       punctuation/phrasing edits of the same recipe without merging distinct recipes
+       that merely share a common name).
+    """
+    pair_keys = (df[ingr_col].astype(str) + " <==> " + df[steps_col].astype(str)).map(_hash_key)
+    name_ingr_keys = (df[name_col].astype(str) + " || " + df[ingr_col].astype(str)).map(_hash_key)
+
+    # Union-Find over row indices to merge exact-pair and conservative near-duplicate groups
+    n = len(df)
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    seen_pair: Dict[str, int] = {}
+    seen_name_ingr: Dict[str, int] = {}
+
+    for idx, (pk, nk) in enumerate(zip(pair_keys, name_ingr_keys)):
+        if pk in seen_pair:
+            union(idx, seen_pair[pk])
+        else:
+            seen_pair[pk] = idx
+
+        if nk in seen_name_ingr:
+            union(idx, seen_name_ingr[nk])
+        else:
+            seen_name_ingr[nk] = idx
+
+    groups = pd.Series([find(i) for i in range(n)], index=df.index, name="group_id")
+    stats = {
+        "total_rows": n,
+        "unique_exact_pairs": len(seen_pair),
+        "unique_name_ingr_keys": len(seen_name_ingr),
+        "final_groups": int(groups.nunique()),
+        "multi_recipe_groups": int((groups.value_counts() > 1).sum()),
+    }
+    return groups, stats
+
+
+def grouped_train_val_test_split(
+    df: pd.DataFrame,
+    group_col: str = "group_id",
+    train_ratio: float = 0.8,
+    val_ratio: float = 0.1,
+    test_ratio: float = 0.1,
+    seed: int = 42,
+) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
+    """Deterministically split DataFrame by group_col into train/val/test."""
+    if not np.isclose(train_ratio + val_ratio + test_ratio, 1.0):
+        raise ValueError("Split ratios must sum to 1.0")
+
+    rng = np.random.default_rng(seed)
+    unique_groups = np.array(sorted(df[group_col].unique()))
+    rng.shuffle(unique_groups)
+
+    n_groups = len(unique_groups)
+    n_train = int(round(n_groups * train_ratio))
+    n_val = int(round(n_groups * val_ratio))
+
+    train_groups = set(unique_groups[:n_train])
+    val_groups = set(unique_groups[n_train : n_train + n_val])
+    test_groups = set(unique_groups[n_train + n_val :])
+
+    train_df = df[df[group_col].isin(train_groups)].copy()
+    val_df = df[df[group_col].isin(val_groups)].copy()
+    test_df = df[df[group_col].isin(test_groups)].copy()
+
+    manifest = {
+        "seed": seed,
+        "total_rows": len(df),
+        "total_groups": n_groups,
+        "train_rows": len(train_df),
+        "val_rows": len(val_df),
+        "test_rows": len(test_df),
+        "train_pct": round(len(train_df) / len(df) * 100, 2),
+        "val_pct": round(len(val_df) / len(df) * 100, 2),
+        "test_pct": round(len(test_df) / len(df) * 100, 2),
+    }
+    return train_df, val_df, test_df, manifest

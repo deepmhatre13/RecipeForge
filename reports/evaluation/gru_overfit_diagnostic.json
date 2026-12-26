@@ -1,0 +1,387 @@
+{
+  "n_samples": 32,
+  "epochs_run": 40,
+  "initial_loss": 9.773,
+  "final_loss": 4.5461,
+  "initial_token_acc": 0.0007,
+  "final_token_acc": 0.1755,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 9.773,
+      "ppl": 17553.7003,
+      "token_acc": 0.0007,
+      "grad_norm_before": 0.2715,
+      "grad_norm_after": 0.2715,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 2,
+      "loss": 9.6129,
+      "ppl": 14956.4078,
+      "token_acc": 0.0186,
+      "grad_norm_before": 0.3153,
+      "grad_norm_after": 0.3153,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 3,
+      "loss": 9.4035,
+      "ppl": 12131.0793,
+      "token_acc": 0.0587,
+      "grad_norm_before": 0.4212,
+      "grad_norm_after": 0.4212,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 4,
+      "loss": 9.0005,
+      "ppl": 8107.0486,
+      "token_acc": 0.0881,
+      "grad_norm_before": 0.6939,
+      "grad_norm_after": 0.6939,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 5,
+      "loss": 8.2037,
+      "ppl": 3654.5498,
+      "token_acc": 0.0953,
+      "grad_norm_before": 1.1646,
+      "grad_norm_after": 0.9931,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 6,
+      "loss": 7.045,
+      "ppl": 1147.0751,
+      "token_acc": 0.0963,
+      "grad_norm_before": 1.1493,
+      "grad_norm_after": 1.0,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 7,
+      "loss": 6.2768,
+      "ppl": 532.0586,
+      "token_acc": 0.0745,
+      "grad_norm_before": 0.8549,
+      "grad_norm_after": 0.8549,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 8,
+      "loss": 5.8744,
+      "ppl": 355.8034,
+      "token_acc": 0.058,
+      "grad_norm_before": 0.6634,
+      "grad_norm_after": 0.6634,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 9,
+      "loss": 5.6937,
+      "ppl": 296.9796,
+      "token_acc": 0.0562,
+      "grad_norm_before": 0.6227,
+      "grad_norm_after": 0.6227,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 10,
+      "loss": 5.6049,
+      "ppl": 271.7454,
+      "token_acc": 0.0598,
+      "grad_norm_before": 0.5467,
+      "grad_norm_after": 0.5467,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 11,
+      "loss": 5.5596,
+      "ppl": 259.7062,
+      "token_acc": 0.0595,
+      "grad_norm_before": 0.4847,
+      "grad_norm_after": 0.4847,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 12,
+      "loss": 5.5337,
+      "ppl": 253.0812,
+      "token_acc": 0.0645,
+      "grad_norm_before": 0.4897,
+      "grad_norm_after": 0.4897,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 13,
+      "loss": 5.5084,
+      "ppl": 246.7504,
+      "token_acc": 0.0756,
+      "grad_norm_before": 0.5325,
+      "grad_norm_after": 0.5325,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 14,
+      "loss": 5.4765,
+      "ppl": 239.0159,
+      "token_acc": 0.0752,
+      "grad_norm_before": 0.4843,
+      "grad_norm_after": 0.4843,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 15,
+      "loss": 5.4458,
+      "ppl": 231.7754,
+      "token_acc": 0.0792,
+      "grad_norm_before": 0.4684,
+      "grad_norm_after": 0.4684,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 16,
+      "loss": 5.4171,
+      "ppl": 225.2273,
+      "token_acc": 0.0817,
+      "grad_norm_before": 0.4002,
+      "grad_norm_after": 0.4002,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 17,
+      "loss": 5.3913,
+      "ppl": 219.4803,
+      "token_acc": 0.0838,
+      "grad_norm_before": 0.3945,
+      "grad_norm_after": 0.3945,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 18,
+      "loss": 5.3668,
+      "ppl": 214.1848,
+      "token_acc": 0.082,
+      "grad_norm_before": 0.418,
+      "grad_norm_after": 0.418,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 19,
+      "loss": 5.3397,
+      "ppl": 208.4456,
+      "token_acc": 0.0885,
+      "grad_norm_before": 0.4197,
+      "grad_norm_after": 0.4197,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 20,
+      "loss": 5.3111,
+      "ppl": 202.5761,
+      "token_acc": 0.0985,
+      "grad_norm_before": 0.4411,
+      "grad_norm_after": 0.4411,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 21,
+      "loss": 5.2823,
+      "ppl": 196.8208,
+      "token_acc": 0.1078,
+      "grad_norm_before": 0.4249,
+      "grad_norm_after": 0.4249,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 22,
+      "loss": 5.2513,
+      "ppl": 190.8048,
+      "token_acc": 0.1117,
+      "grad_norm_before": 0.4217,
+      "grad_norm_after": 0.4217,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 23,
+      "loss": 5.2209,
+      "ppl": 185.1036,
+      "token_acc": 0.1139,
+      "grad_norm_before": 0.4291,
+      "grad_norm_after": 0.4291,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 24,
+      "loss": 5.1876,
+      "ppl": 179.0359,
+      "token_acc": 0.1207,
+      "grad_norm_before": 0.4219,
+      "grad_norm_after": 0.4219,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 25,
+      "loss": 5.1546,
+      "ppl": 173.2332,
+      "token_acc": 0.1232,
+      "grad_norm_before": 0.434,
+      "grad_norm_after": 0.434,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 26,
+      "loss": 5.121,
+      "ppl": 167.4961,
+      "token_acc": 0.1268,
+      "grad_norm_before": 0.4248,
+      "grad_norm_after": 0.4248,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 27,
+      "loss": 5.0857,
+      "ppl": 161.7007,
+      "token_acc": 0.1311,
+      "grad_norm_before": 0.4376,
+      "grad_norm_after": 0.4376,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 28,
+      "loss": 5.0497,
+      "ppl": 155.9683,
+      "token_acc": 0.1336,
+      "grad_norm_before": 0.4695,
+      "grad_norm_after": 0.4695,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 29,
+      "loss": 5.0125,
+      "ppl": 150.2758,
+      "token_acc": 0.1336,
+      "grad_norm_before": 0.4357,
+      "grad_norm_after": 0.4357,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 30,
+      "loss": 4.9737,
+      "ppl": 144.5651,
+      "token_acc": 0.1357,
+      "grad_norm_before": 0.4664,
+      "grad_norm_after": 0.4664,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 31,
+      "loss": 4.9346,
+      "ppl": 139.021,
+      "token_acc": 0.1372,
+      "grad_norm_before": 0.4367,
+      "grad_norm_after": 0.4367,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 32,
+      "loss": 4.8947,
+      "ppl": 133.5857,
+      "token_acc": 0.1404,
+      "grad_norm_before": 0.445,
+      "grad_norm_after": 0.445,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 33,
+      "loss": 4.853,
+      "ppl": 128.1277,
+      "token_acc": 0.1468,
+      "grad_norm_before": 0.4387,
+      "grad_norm_after": 0.4387,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 34,
+      "loss": 4.8105,
+      "ppl": 122.7973,
+      "token_acc": 0.1515,
+      "grad_norm_before": 0.4326,
+      "grad_norm_after": 0.4326,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 35,
+      "loss": 4.7688,
+      "ppl": 117.7827,
+      "token_acc": 0.1565,
+      "grad_norm_before": 0.4435,
+      "grad_norm_after": 0.4435,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 36,
+      "loss": 4.7258,
+      "ppl": 112.8218,
+      "token_acc": 0.1605,
+      "grad_norm_before": 0.4186,
+      "grad_norm_after": 0.4186,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 37,
+      "loss": 4.6812,
+      "ppl": 107.895,
+      "token_acc": 0.1633,
+      "grad_norm_before": 0.4289,
+      "grad_norm_after": 0.4289,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 38,
+      "loss": 4.6369,
+      "ppl": 103.2221,
+      "token_acc": 0.1705,
+      "grad_norm_before": 0.4122,
+      "grad_norm_after": 0.4122,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 39,
+      "loss": 4.5923,
+      "ppl": 98.7257,
+      "token_acc": 0.1741,
+      "grad_norm_before": 0.4133,
+      "grad_norm_after": 0.4133,
+      "non_finite_pct": 0.0
+    },
+    {
+      "epoch": 40,
+      "loss": 4.5461,
+      "ppl": 94.2603,
+      "token_acc": 0.1755,
+      "grad_norm_before": 0.3949,
+      "grad_norm_after": 0.3949,
+      "non_finite_pct": 0.0
+    }
+  ],
+  "examples": [
+    {
+      "ingredients": "prepared pizza crust , sausage patty , eggs , milk , salt and pepper , cheese",
+      "target": "preheat oven to 425 degrees f press dough into the bottom and sides of a 12 inch pizza pan bake for 5 minutes until set but not browned cut sausage into small pieces whisk eggs and milk in a bowl unti",
+      "generated": "preheat oven to a large the , and in a large the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the ,"
+    },
+    {
+      "ingredients": "ground beef , yellow onions , diced tomatoes , tomato paste , tomato soup , rotel tomatoes , kidney beans , water , chili powder , ground cumin , salt , lettuce , cheddar cheese",
+      "target": "brown ground beef in large pot add chopped onions to ground beef when almost brown and sautee until wilted add all other ingredients add kidney beans if you like beans in your chili cook in slow cooke",
+      "generated": "preheat oven to a large the , and in a large the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the ,"
+    },
+    {
+      "ingredients": "spreadable cheese with garlic and herbs , new potatoes , shallots , parsley , tarragon , olive oil , red wine vinegar , salt , pepper , red bell pepper , yellow bell pepper",
+      "target": "place potatoes in a large pot of lightly salted water and bring to a gentle boil cook until potatoes are just tender drain place potatoes in a large bowl and add all ingredients except the alouette mi",
+      "generated": "in a large bowl and in a large the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and the , and"
+    }
+  ]
+}

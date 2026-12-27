@@ -49,6 +49,13 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--patience and --lr-patience must be > 0")
     if args.num_workers < 0:
         raise ValueError("--num-workers must be >= 0")
+    if args.max_train_batches is not None and args.max_train_batches <= 0:
+        raise ValueError("--max-train-batches must be > 0")
+    if args.max_val_batches is not None and args.max_val_batches <= 0:
+        raise ValueError("--max-val-batches must be > 0")
+    is_bounded = (args.max_train_batches is not None) or (args.max_val_batches is not None)
+    if is_bounded and args.resume:
+        raise ValueError("--resume is not supported for bounded smoke-test runs.")
 
 
 def atomic_torch_save(payload: Dict[str, Any], target_path: Path) -> None:
@@ -87,6 +94,8 @@ def main() -> None:
     parser.add_argument("--lr-patience", type=int, default=2)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--max-invalid-batches", type=int, default=10)
+    parser.add_argument("--max-train-batches", type=int, default=None, help="Optional cap on training batches per epoch.")
+    parser.add_argument("--max-val-batches", type=int, default=None, help="Optional cap on validation batches per epoch.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--amp", action="store_true", help="Enable FP16 CUDA AMP.")
     parser.add_argument("--resume", action="store_true", help="Resume from latest_checkpoint.pt.")
@@ -138,7 +147,8 @@ def main() -> None:
     )
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
-    out_dir = PROJECT_ROOT / "artifacts" / "full_dataset" / args.arch
+    is_bounded = (args.max_train_batches is not None) or (args.max_val_batches is not None)
+    out_dir = PROJECT_ROOT / "artifacts" / ("smoke_tests" if is_bounded else "full_dataset") / args.arch
     out_dir.mkdir(parents=True, exist_ok=True)
     latest_ckpt_path = out_dir / "latest_checkpoint.pt"
     best_model_path = out_dir / "best_model.pt"
@@ -179,6 +189,7 @@ def main() -> None:
             teacher_forcing_ratio=args.teacher_forcing, clip_grad=args.clip_grad,
             pad_id=instr_tok.pad_id, amp_enabled=use_amp, scaler=scaler,
             max_invalid_batches=args.max_invalid_batches,
+            max_batches=args.max_train_batches,
         )
         train_sec = time.time() - t_tr0
 
@@ -186,6 +197,7 @@ def main() -> None:
         va = evaluate_epoch(
             model, val_loader, criterion, device,
             pad_id=instr_tok.pad_id, amp_enabled=use_amp,
+            max_batches=args.max_val_batches,
         )
         val_sec = time.time() - t_va0
 
@@ -195,10 +207,11 @@ def main() -> None:
 
         row = {
             "epoch": epoch,
+            "is_bounded": is_bounded,
             "lr": optimizer.param_groups[0]["lr"],
             "train_sec": round(train_sec, 2),
             "val_sec": round(val_sec, 2),
-            "examples_per_sec": round(len(train_ds) / max(1e-6, train_sec), 2),
+            "examples_per_sec": round(tr["recipes_processed"] / max(1e-6, train_sec), 2),
             "peak_alloc_mb": round(peak_alloc_mb, 2),
             "peak_reserved_mb": round(peak_res_mb, 2),
             **{f"train_{k}": round(v, 4) for k, v in tr.items()},

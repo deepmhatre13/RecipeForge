@@ -43,8 +43,11 @@ def train_epoch(
     amp_enabled: bool = False,
     scaler: Optional[torch.amp.GradScaler] = None,
     max_invalid_batches: int = 10,
+    max_batches: Optional[int] = None,
 ) -> Dict[str, float]:
     """Run one training epoch with FP32 loss, finite-gradient safety, and optional FP16 AMP."""
+    if max_batches is not None and max_batches <= 0:
+        raise ValueError("max_batches must be > 0")
     model.train()
     use_amp = bool(amp_enabled and device.type == "cuda")
     total_loss_sum = 0.0
@@ -55,8 +58,12 @@ def train_epoch(
     invalid_batches = 0
     skipped_steps = 0
     total_batches = 0
+    recipes_processed = 0
 
-    for batch in loader:
+    for batch_idx, batch in enumerate(loader):
+        if max_batches is not None and batch_idx >= max_batches:
+            break
+        recipes_processed += int(batch["input_ids"].size(0))
         src_ids = batch["input_ids"].to(device, non_blocking=True)
         src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
@@ -140,6 +147,9 @@ def train_epoch(
         "invalid_batches": float(invalid_batches),
         "skipped_steps": float(skipped_steps),
         "non_finite_pct": (invalid_batches / max(1, total_batches)) * 100.0,
+        "batches_processed": float(total_batches),
+        "recipes_processed": float(recipes_processed),
+        "tokens_processed": float(total_non_pad_tokens),
     }
 
 
@@ -151,15 +161,24 @@ def evaluate_epoch(
     device: torch.device,
     pad_id: int = 0,
     amp_enabled: bool = False,
+    max_batches: Optional[int] = None,
 ) -> Dict[str, float]:
     """Evaluate model on validation/test loader with teacher_forcing_ratio=0.0."""
+    if max_batches is not None and max_batches <= 0:
+        raise ValueError("max_batches must be > 0")
     model.eval()
     use_amp = bool(amp_enabled and device.type == "cuda")
     total_loss_sum = 0.0
     total_non_pad_tokens = 0
     total_correct_tokens = 0
+    total_batches = 0
+    recipes_processed = 0
 
-    for batch in loader:
+    for batch_idx, batch in enumerate(loader):
+        if max_batches is not None and batch_idx >= max_batches:
+            break
+        recipes_processed += int(batch["input_ids"].size(0))
+        total_batches += 1
         src_ids = batch["input_ids"].to(device, non_blocking=True)
         src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
@@ -186,4 +205,7 @@ def evaluate_epoch(
         "loss": avg_loss,
         "ppl": math.exp(min(avg_loss, 20.0)),
         "token_acc": token_acc,
+        "batches_processed": float(total_batches),
+        "recipes_processed": float(recipes_processed),
+        "tokens_processed": float(total_non_pad_tokens),
     }

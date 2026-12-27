@@ -64,6 +64,20 @@ def atomic_torch_save(payload: Dict[str, Any], target_path: Path) -> None:
     os.replace(tmp_path, target_path)
 
 
+def resolve_output_dir(
+    project_root: Path,
+    arch: str,
+    is_bounded: bool,
+    checkpoint_root: Path | None = None,
+) -> Path:
+    """Resolve checkpoint output directory, keeping bounded smoke tests isolated."""
+    if is_bounded:
+        return project_root / "artifacts" / "smoke_tests" / arch
+    if checkpoint_root is not None:
+        return Path(checkpoint_root) / arch
+    return project_root / "artifacts" / "full_dataset" / arch
+
+
 def validate_checkpoint_compat(ckpt: Dict[str, Any], args: argparse.Namespace, src_vocab: int, tgt_vocab: int) -> None:
     cfg = ckpt.get("config", {})
     checks = [
@@ -96,6 +110,7 @@ def main() -> None:
     parser.add_argument("--max-invalid-batches", type=int, default=10)
     parser.add_argument("--max-train-batches", type=int, default=None, help="Optional cap on training batches per epoch.")
     parser.add_argument("--max-val-batches", type=int, default=None, help="Optional cap on validation batches per epoch.")
+    parser.add_argument("--checkpoint-root", type=Path, default=None, help="Optional root directory for persistent full-training checkpoints.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--amp", action="store_true", help="Enable FP16 CUDA AMP.")
     parser.add_argument("--resume", action="store_true", help="Resume from latest_checkpoint.pt.")
@@ -148,10 +163,15 @@ def main() -> None:
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     is_bounded = (args.max_train_batches is not None) or (args.max_val_batches is not None)
-    out_dir = PROJECT_ROOT / "artifacts" / ("smoke_tests" if is_bounded else "full_dataset") / args.arch
+    out_dir = resolve_output_dir(PROJECT_ROOT, args.arch, is_bounded, args.checkpoint_root)
     out_dir.mkdir(parents=True, exist_ok=True)
     latest_ckpt_path = out_dir / "latest_checkpoint.pt"
     best_model_path = out_dir / "best_model.pt"
+
+    if not args.resume and not is_bounded and (latest_ckpt_path.exists() or best_model_path.exists()):
+        raise FileExistsError(
+            f"Existing checkpoints found in {out_dir}. Pass --resume to continue or use a new --checkpoint-root."
+        )
 
     start_epoch = 1
     best_val_loss = float("inf")

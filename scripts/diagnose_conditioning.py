@@ -15,6 +15,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 from recipeforge.data.dataset import RecipeSeq2SeqDataset
 from recipeforge.models.attention_seq2seq import BiLSTMAttentionSeq2Seq
 from recipeforge.models.bidirectional_seq2seq import BiGRUSeq2Seq, BiLSTMGRUSeq2Seq
+from recipeforge.models.bigru_cross_attention import BiGRUCrossAttentionSeq2Seq
 from recipeforge.models.gru_seq2seq import GRUSeq2Seq
 from recipeforge.models.lstm_seq2seq import LSTMSeq2Seq
 from recipeforge.preprocessing.tokenizer import RecipeTokenizer
@@ -26,6 +27,7 @@ ARCHITECTURES = {
     "bigru": BiGRUSeq2Seq,
     "bilstm": BiLSTMGRUSeq2Seq,
     "attention": BiLSTMAttentionSeq2Seq,
+    "bigru_cross_attention": BiGRUCrossAttentionSeq2Seq,
 }
 
 

@@ -26,7 +26,7 @@ def main() -> None:
     print(f"Source vocab: {ingr_tok.vocab_size:,} | Target vocab: {instr_tok.vocab_size:,}")
 
     print("\n=== 3. Architecture Benchmark (batch_size=32, amp=True) ===")
-    results = [benchmark_model(arch, batch_size=32, amp=True) for arch in ["gru", "bigru", "bilstm", "attention"]]
+    results = [benchmark_model(arch, batch_size=32, amp=True) for arch in ["gru", "bigru", "bilstm", "attention", "bigru_cross_attention"]]
     out_path = PROJECT_ROOT / "reports/evaluation/kaggle_benchmark.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w", encoding="utf-8") as f:

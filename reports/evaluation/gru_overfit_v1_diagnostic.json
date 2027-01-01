@@ -1,0 +1,65 @@
+{
+  "teacher_forced": {
+    "loss": 7.4894,
+    "ppl": 1788.9662,
+    "token_acc": 0.1195,
+    "batches_processed": 5.0,
+    "recipes_processed": 160.0,
+    "tokens_processed": 15649.0
+  },
+  "ingredient_conditioning": {
+    "original_loss": 7.4894,
+    "shuffled_input_loss": 7.4842,
+    "loss_delta": -0.0052
+  },
+  "generation": {
+    "num_samples": 16,
+    "eos_completion_rate": 0.8125,
+    "avg_gen_len": 71.25,
+    "rep_unigram": 0.2773,
+    "rep_bigram": 0.1289,
+    "rep_trigram": 0.1115
+  },
+  "examples": [
+    {
+      "idx": 0,
+      "ingredients": "tomato juice apple cider vinegar sugar salt pepper clove oil cinnamon oil dry mustard",
+      "reference": "mix all ingredients boil for 2 1 2 hours or until thick pour into jars i glass ketchup bottles it is not necessary for these my amish mother-in-law ha",
+      "generated": "combine all ingredients in a large bowl and mix well shape into one-inch balls cover and refrigerate or freeze until ready to bake preheat oven to 350",
+      "eos_terminated": true,
+      "gen_len": 38
+    },
+    {
+      "idx": 1,
+      "ingredients": "butterscotch chips chinese noodles salted peanuts",
+      "reference": "melt butterscotch chips in heavy saucepan over low heat fold in peanuts and chinese noodles until coated drop by tablespoon onto waxed paper let stand",
+      "generated": "combine all ingredients in a large bowl and mix well shape into one-inch balls cover and refrigerate or freeze until ready to bake preheat oven to 350",
+      "eos_terminated": true,
+      "gen_len": 38
+    },
+    {
+      "idx": 2,
+      "ingredients": "beef stew meat water tomatoes beef bouillon cube onion dried parsley salt ground thyme ground pepper zucchini cabbage garbanzo beans elbow macaroni pa",
+      "reference": "in a slow cooker combine the first nine ingredients cover and cook on low for 7-9 hours or until meat is tender add zucchini cabbage beans and macaron",
+      "generated": "brown ground beef in large pot add chopped onions to ground beef when almost brown and sautee until wilted add all other ingredients add kidney beans ",
+      "eos_terminated": true,
+      "gen_len": 55
+    },
+    {
+      "idx": 3,
+      "ingredients": "frozen chopped spinach egg salt black pepper onion sharp cheddar cheese condensed cream of mushroom soup crouton",
+      "reference": "preheat oven to 350 degrees place spinach in strainer and squeeze all extra liquid from it in a large bowl combine spinach with the rest of ingredient",
+      "generated": "in a large bowl and mix well shape into one-inch balls cover and refrigerate or freeze until ready to bake preheat oven to 350 degrees place on ungrea",
+      "eos_terminated": true,
+      "gen_len": 48
+    },
+    {
+      "idx": 4,
+      "ingredients": "italian sausage ground beef garlic dried basil salt whole tomato tomato paste ricotta cheese cottage cheese parmesan cheese parsley flakes eggs ground",
+      "reference": "brown the sausage and ground meat and drain all the fat add all the other ingredients for the meat filling and simmer on the stove uncovered for about",
+      "generated": "brown ground beef in large pot add chopped onions to ground beef when almost brown and sautee until wilted add all other ingredients add kidney beans ",
+      "eos_terminated": true,
+      "gen_len": 55
+    }
+  ]
+}

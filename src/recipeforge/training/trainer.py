@@ -64,7 +64,8 @@ def train_epoch(
         if max_batches is not None and batch_idx >= max_batches:
             break
         recipes_processed += int(batch["input_ids"].size(0))
-        src_ids = batch["input_ids"].to(device, non_blocking=True)
+        max_src_len = int(batch["input_lengths"].max().item())
+        src_ids = batch["input_ids"][:, :max_src_len].to(device, non_blocking=True)
         src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
         tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device, non_blocking=True)
@@ -162,8 +163,9 @@ def evaluate_epoch(
     pad_id: int = 0,
     amp_enabled: bool = False,
     max_batches: Optional[int] = None,
+    teacher_forcing_ratio: float = 1.0,
 ) -> Dict[str, float]:
-    """Evaluate model on validation/test loader with teacher_forcing_ratio=0.0."""
+    """Evaluate model on validation/test loader using teacher-forced cross-entropy by default."""
     if max_batches is not None and max_batches <= 0:
         raise ValueError("max_batches must be > 0")
     model.eval()
@@ -179,13 +181,14 @@ def evaluate_epoch(
             break
         recipes_processed += int(batch["input_ids"].size(0))
         total_batches += 1
-        src_ids = batch["input_ids"].to(device, non_blocking=True)
+        max_src_len = int(batch["input_lengths"].max().item())
+        src_ids = batch["input_ids"][:, :max_src_len].to(device, non_blocking=True)
         src_lens = batch["input_lengths"].to(device, non_blocking=True)
         max_tgt_len = int(batch["target_lengths"].max().item())
         tgt_ids = batch["target_ids"][:, :max_tgt_len].to(device, non_blocking=True)
 
         with torch.amp.autocast("cuda", enabled=use_amp, dtype=torch.float16):
-            logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=0.0)
+            logits = model(src_ids, src_lens, tgt_ids, teacher_forcing_ratio=teacher_forcing_ratio)
 
         pred_logits = logits[:, 1:, :].reshape(-1, logits.size(-1)).float()
         gold_tokens = tgt_ids[:, 1:].reshape(-1)

@@ -75,3 +75,26 @@ htmlcov/
 runs/
 wandb/
 tensorboard/
+
+
+
+
+
+
+
+# Local datasets and archives
+/data/
+/RecipeForge_processed_data.zip
+/RecipeForge_tokenizers.zip
+
+# Historical artifacts
+/artifacts/tokenizers_v1_backup/
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Python cache
+__pycache__/
+.pytest_cache/

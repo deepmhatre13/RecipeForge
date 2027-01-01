@@ -36,6 +36,6 @@ preprocessing:
   ingr_min_freq: 2
   instr_min_freq: 3
   max_input_len: 58
-  max_target_len: 348
-  ingr_vocab_size: 3559
-  instr_vocab_size: 17871
+  max_target_len: 374
+  ingr_vocab_size: 3561
+  instr_vocab_size: 17844

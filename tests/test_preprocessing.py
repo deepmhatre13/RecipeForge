@@ -27,7 +27,7 @@ def test_special_token_ids():
     assert tok.unk_id == 1
     assert tok.sos_id == 2
     assert tok.eos_id == 3
-    assert SPECIAL_TOKENS == {"<PAD>": 0, "<UNK>": 1, "<SOS>": 2, "<EOS>": 3}
+    assert SPECIAL_TOKENS == {"<PAD>": 0, "<UNK>": 1, "<SOS>": 2, "<EOS>": 3, "<STEP>": 4}
 
 
 def test_tokenizer_fit_encode_decode_and_unk():
@@ -115,4 +115,4 @@ def test_text_normalization_helpers():
     assert normalize_ingredient("1/2 tsp. Vanilla Extract") == "1/2 tsp vanilla extract"
     assert normalize_instruction_step("Preheat oven to 350 degrees F.") == "preheat oven to 350 degrees f."
     assert format_ingredients_input(["2 cups Flour", "1 tsp. Salt"]) == "2 cups flour , 1 tsp salt"
-    assert format_instructions_target(["Mix well.", "Bake 20 min."]) == "mix well. bake 20 min."
+    assert format_instructions_target(["Mix well.", "Bake 20 min."]) == "mix well. <STEP> bake 20 min."

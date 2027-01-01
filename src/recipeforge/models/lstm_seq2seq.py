@@ -117,6 +117,12 @@ class LSTMSeq2Seq(nn.Module):
         outputs = torch.zeros(batch_size, tgt_len, self.tgt_vocab_size, device=src_ids.device)
 
         hidden, cell = self.encoder(src_ids, src_lengths)
+        if teacher_forcing_ratio == 1.0 and tgt_len > 1:
+            embedded = self.decoder.dropout(self.decoder.embedding(tgt_ids[:, :-1]))
+            dec_out, _ = self.decoder.lstm(embedded, (hidden, cell))
+            outputs[:, 1:, :] = self.decoder.fc_out(dec_out)
+            return outputs
+
         dec_input = tgt_ids[:, 0]
 
         for t in range(1, tgt_len):

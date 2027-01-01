@@ -13,16 +13,26 @@ SPECIAL_TOKENS: Dict[str, int] = {
     "<UNK>": 1,
     "<SOS>": 2,
     "<EOS>": 3,
+    "<STEP>": 4,
 }
 
-_TOKEN_PATTERN = re.compile(r"[a-z0-9]+(?:'[a-z]+)?(?:/[0-9]+)?(?:-[a-z0-9]+)*|[.,!?;:]")
+ARTIFACT_VERSION = "2.0"
+
+_TOKEN_PATTERN = re.compile(
+    r"<step>|"
+    r"\d+\.\d+|"
+    r"\d+/\d+|"
+    r"[a-zA-Z\u00C0-\u024F0-9]+(?:'[a-zA-Z\u00C0-\u024F]+)?(?:-[a-zA-Z\u00C0-\u024F0-9]+)*|"
+    r"[.,!?;:]",
+    re.IGNORECASE,
+)
 
 
 def regex_tokenize(text: str) -> List[str]:
-    """Tokenize normalized text into words, numbers/fractions, hyphenated terms, and punctuation."""
+    """Tokenize normalized text preserving decimals, fractions, accents, <STEP>, and punctuation."""
     if not isinstance(text, str):
         return []
-    return _TOKEN_PATTERN.findall(text.lower())
+    return [tok.upper() if tok.lower() == "<step>" else tok.lower() for tok in _TOKEN_PATTERN.findall(text)]
 
 
 class RecipeTokenizer:
@@ -100,9 +110,20 @@ class RecipeTokenizer:
 
         if add_special_tokens:
             if max_len is not None:
-                ids = ids[: max(0, max_len - 2)]
+                if max_len < 2:
+                    raise ValueError(f"max_len must be >= 2 when add_special_tokens=True, got {max_len}")
+                budget = max_len - 2
+                if len(ids) > budget:
+                    ids = ids[:budget]
+                    step_id = SPECIAL_TOKENS["<STEP>"]
+                    if step_id in ids:
+                        last_step = len(ids) - 1 - ids[::-1].index(step_id)
+                        if last_step > 0:
+                            ids = ids[:last_step]
             ids = [self.sos_id] + ids + [self.eos_id]
         elif max_len is not None:
+            if max_len < 0:
+                raise ValueError(f"max_len must be >= 0, got {max_len}")
             ids = ids[:max_len]
 
         return ids
@@ -139,10 +160,10 @@ class RecipeTokenizer:
         return padded, mask, lengths
 
     def vocab_stats(self) -> Dict[str, Any]:
-        """Return vocabulary size and coverage statistics."""
+        """Return vocabulary size and coverage statistics (excluding <STEP> from UNK counts)."""
         kept_occ = sum(
             freq for tok, freq in self.token_freqs.items()
-            if tok in self.token_to_id and tok not in SPECIAL_TOKENS
+            if tok in self.token_to_id and (tok not in SPECIAL_TOKENS or tok == "<STEP>")
         )
         unk_occ = self.total_tokens_seen - kept_occ
         unk_rate = (unk_occ / self.total_tokens_seen * 100.0) if self.total_tokens_seen > 0 else 0.0
@@ -160,6 +181,7 @@ class RecipeTokenizer:
         out_path = Path(path)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
+            "artifact_version": ARTIFACT_VERSION,
             "min_freq": self.min_freq,
             "token_to_id": self.token_to_id,
             "total_tokens_seen": self.total_tokens_seen,
@@ -170,14 +192,29 @@ class RecipeTokenizer:
 
     @classmethod
     def load(cls, path: Path | str) -> "RecipeTokenizer":
-        """Load tokenizer state from JSON."""
+        """Load tokenizer state from JSON, validating artifact version and special tokens."""
         in_path = Path(path)
         if not in_path.exists():
             raise FileNotFoundError(f"Tokenizer file not found: {in_path}")
         with in_path.open("r", encoding="utf-8") as f:
             payload = json.load(f)
+
+        found_version = payload.get("artifact_version")
+        if found_version != ARTIFACT_VERSION:
+            raise ValueError(
+                f"Incompatible tokenizer artifact version: found={found_version!r}, expected={ARTIFACT_VERSION!r}. "
+                "Regenerate tokenizer artifacts using Notebook 02."
+            )
+
+        token_to_id = {str(k): int(v) for k, v in payload["token_to_id"].items()}
+        for sp_tok, sp_id in SPECIAL_TOKENS.items():
+            if token_to_id.get(sp_tok) != sp_id:
+                raise ValueError(
+                    f"Special token mismatch for {sp_tok!r}: found={token_to_id.get(sp_tok)}, expected={sp_id}."
+                )
+
         tok = cls(min_freq=int(payload["min_freq"]))
-        tok.token_to_id = {str(k): int(v) for k, v in payload["token_to_id"].items()}
+        tok.token_to_id = token_to_id
         tok.id_to_token = {v: k for k, v in tok.token_to_id.items()}
         tok.total_tokens_seen = int(payload.get("total_tokens_seen", 0))
         tok.fitted = bool(payload.get("fitted", True))

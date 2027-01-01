@@ -14,6 +14,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from recipeforge.models.attention_seq2seq import BiLSTMAttentionSeq2Seq
 from recipeforge.models.bidirectional_seq2seq import BiGRUSeq2Seq, BiLSTMGRUSeq2Seq
+from recipeforge.models.bigru_cross_attention import BiGRUCrossAttentionSeq2Seq
 from recipeforge.models.gru_seq2seq import GRUSeq2Seq
 from recipeforge.models.lstm_seq2seq import LSTMSeq2Seq
 from recipeforge.training.trainer import seed_everything
@@ -22,8 +23,9 @@ ARCHITECTURES = {
     "gru": GRUSeq2Seq,
     "lstm": LSTMSeq2Seq,
     "bigru": BiGRUSeq2Seq,
-    "bilstm": BiLSTMGRUSeqSeq if False else BiLSTMGRUSeq2Seq,
+    "bilstm": BiLSTMGRUSeq2Seq,
     "attention": BiLSTMAttentionSeq2Seq,
+    "bigru_cross_attention": BiGRUCrossAttentionSeq2Seq,
 }
 
 
@@ -115,11 +117,13 @@ def benchmark_model(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark RecipeForge architectures.")
+    parser.add_argument("--arch", choices=list(ARCHITECTURES.keys()), default=None)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--amp", action="store_true")
     args = parser.parse_args()
 
-    results = [benchmark_model(a, batch_size=args.batch_size, amp=args.amp) for a in ARCHITECTURES]
+    targets = [args.arch] if args.arch else list(ARCHITECTURES.keys())
+    results = [benchmark_model(a, batch_size=args.batch_size, amp=args.amp) for a in targets]
     print(json.dumps(results, indent=2))
 
 
